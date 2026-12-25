@@ -1,70 +1,70 @@
-# Getting Started with Create React App
+# ICPC Camp
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+The site for the OTU ICPC training camp, with an in-browser C++ compiler. It is a single-page React app: the camp's five-week curriculum laid out week by week, the mentors, and a page where you write C++ in a Monaco editor and run it without installing anything.
 
-## Available Scripts
+Live: https://otu-community.github.io/icpc-camp/
 
-In the project directory, you can run:
+The page content is Arabic-first, with the technical terms in English.
 
-### `npm start`
+## What is on the page
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- **The curriculum**, five weeks, each with a description, the topics it covers, and the workshop and lab times: Foundations & Big O, Recursion & Backtracking, Graphs (BFS/DFS), Greedy & Math, and an introduction to dynamic programming.
+- **The mentors**, with photos and LinkedIn links.
+- **The compiler page**: a Monaco editor preloaded with a C++ program, an input box for stdin, and an output panel showing the compiler and runtime errors.
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+All of the camp content is data, not markup: `src/utils/constants.js` holds `weeksData` and `mentors`. Changing the curriculum or a mentor means editing that file, not the pages.
 
-### `npm test`
+## The compiler
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+There are two ways the app can compile C++, and both are in the repository:
 
-### `npm run build`
+1. **`src/pages/compiler.js`** posts the code and stdin to the public Wandbox API (`https://wandbox.org/api/compile.json`, compiler `gcc-head`) and prints whatever comes back: compile errors, program output, or a runtime error. Nothing is compiled in the browser.
+2. **`src/hooks/useCppCompiler.js`** is an in-browser path: it loads `@chriskoch/cpp-wasm` from unpkg inside a Web Worker and streams stdout, stderr and the exit code back to the page.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+Both need an internet connection: the first to Wandbox, the second to the unpkg CDN.
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Stack
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+| Piece | What it uses |
+| --- | --- |
+| Build | Create React App, `react-scripts` 5 |
+| UI | React 19, `react-router-dom` 7 |
+| Styling | Tailwind CSS 3 with PostCSS, plus the Cairo and JetBrains Mono fonts |
+| Editor | `@monaco-editor/react` |
+| Animation | `framer-motion` |
+| Icons | `@iconify/react` |
+| Deploy | `gh-pages` to the `gh-pages` branch, served by GitHub Pages |
 
-### `npm run eject`
+## Running it locally
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+```bash
+npm install
+npm start
+```
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+It serves on http://localhost:3000.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+```bash
+npm run build     # production build into build/
+npm run deploy    # build and push build/ to the gh-pages branch
+```
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+## Layout
 
-## Learn More
+| Path | What it is |
+| --- | --- |
+| `src/pages/HomePage.js` | The landing page: hero, curriculum, mentors |
+| `src/pages/compiler.js` | The compiler page and the Wandbox call |
+| `src/utils/constants.js` | The curriculum weeks and the mentor list |
+| `src/hooks/` | Reveal-on-scroll, scroll progress, typing effect, matrix canvas and the cpp-wasm worker |
+| `src/styles/` | Tailwind entry point and the navbar styles |
+| `public/images/` | Mentor photos |
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## What it does not do
 
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+- **No backend.** There are no accounts, no submissions and no saved history; the compiler runs the code and shows the output, nothing is stored.
+- **No licence.** The repository does not have a licence file, so the default is all rights reserved.
+- **The `homepage` field in `package.json` is `http://OTU-Community.github.io/icpc-camp`**, which is the wrong scheme and casing for the Pages URL; it works because Pages redirects, but it should be `https://otu-community.github.io/icpc-camp/`.
+- **`ailwind.config.js` in the repository root is a typo'd leftover.** Tailwind reads `tailwind.config.js`; the misspelled copy is unused.
+- **The README was the Create React App boilerplate** until this rewrite.
+- **Tests are the CRA default** (`src/App.test.js`), and there is no CI.
